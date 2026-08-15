@@ -1,0 +1,116 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2870
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww27560\viewh15940\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="en">\
+<head>\
+  <meta charset="UTF-8">\
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">\
+  <title>25th Anniversary Wishes for Anbumoney & Girijadevi</title>\
+  <style>\
+    body \{ font-family: Arial, sans-serif; background: #f4f7f6; color: #333; display: flex; justify-content: center; padding: 20px; \}\
+    .card \{ background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); max-width: 500px; width: 100%; text-align: center; \}\
+    h1 \{ color: #d9534f; margin-bottom: 10px; \}\
+    p \{ line-height: 1.5; color: #555; \}\
+    .drop-zone \{ border: 2px dashed #d9534f; padding: 30px; border-radius: 8px; background: #fff8f8; cursor: pointer; margin: 20px 0; \}\
+    .drop-zone.dragover \{ background: #ffe6e6; \}\
+    input[type="file"] \{ display: none; \}\
+    button \{ background: #d9534f; color: white; border: none; padding: 12px 24px; border-radius: 6px; font-size: 16px; cursor: pointer; width: 100%; \}\
+    button:disabled \{ background: #ccc; \}\
+    #status \{ margin-top: 15px; font-weight: bold; \}\
+  </style>\
+</head>\
+<body>\
+\
+<div class="card">\
+  <h1>Happy 25th Anniversary!</h1>\
+  <p>Welcome! We are collecting video wishes and photos to celebrate the Silver Jubilee of <strong>Anbumoney & Girijadevi</strong>.</p>\
+  <p>Please record or select a video/image memory to share with them!</p>\
+\
+  <div class="drop-zone" id="dropZone">\
+    <p><strong>Drag & Drop your video/image here</strong></p>\
+    <p>or click to browse from your device</p>\
+    <input type="file" id="fileInput" accept="video/*,image/*">\
+    <p id="fileName" style="font-weight: bold; color: #333;"></p>\
+  </div>\
+\
+  <button id="uploadBtn" onclick="uploadFile()">Upload Memory</button>\
+  <div id="status"></div>\
+</div>\
+\
+<script>\
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxypHVktLNwxSjGg1KRqfXh_drAVTBkiD7e8lGKwARp2caH0dVc0h1p7WeOsS-ctmzi/exec";\
+  const dropZone = document.getElementById('dropZone');\
+  const fileInput = document.getElementById('fileInput');\
+  const fileNameDisplay = document.getElementById('fileName');\
+\
+  dropZone.addEventListener('click', () => fileInput.click());\
+  fileInput.addEventListener('change', () => \{\
+    if (fileInput.files.length > 0) \{\
+      fileNameDisplay.textContent = `Selected: $\{fileInput.files[0].name\}`;\
+    \}\
+  \});\
+\
+  dropZone.addEventListener('dragover', (e) => \{ e.preventDefault(); dropZone.classList.add('dragover'); \});\
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));\
+  dropZone.addEventListener('drop', (e) => \{\
+    e.preventDefault();\
+    dropZone.classList.remove('dragover');\
+    if (e.dataTransfer.files.length > 0) \{\
+      fileInput.files = e.dataTransfer.files;\
+      fileNameDisplay.textContent = `Selected: $\{fileInput.files[0].name\}`;\
+    \}\
+  \});\
+\
+  function uploadFile() \{\
+    const file = fileInput.files[0];\
+    if (!file) \{\
+      alert("Please select a file first.");\
+      return;\
+    \}\
+\
+    const statusDiv = document.getElementById('status');\
+    const uploadBtn = document.getElementById('uploadBtn');\
+    statusDiv.textContent = "Uploading... Please wait.";\
+    uploadBtn.disabled = true;\
+\
+    const reader = new FileReader();\
+    reader.onload = function(e) \{\
+      const rawData = e.target.result.split(',')[1];\
+      const payload = \{\
+        fileName: file.name,\
+        mimeType: file.type,\
+        fileData: rawData\
+      \};\
+\
+      fetch(SCRIPT_URL, \{\
+        method: "POST",\
+        body: JSON.stringify(payload)\
+      \})\
+      .then(res => res.json())\
+      .then(data => \{\
+        if(data.status === "success") \{\
+          statusDiv.style.color = "green";\
+          statusDiv.textContent = "Thank you! Your video has been added to the Drive.";\
+        \} else \{\
+          throw new Error(data.message);\
+        \}\
+      \})\
+      .catch(err => \{\
+        statusDiv.style.color = "red";\
+        statusDiv.textContent = "Upload failed. " + err.message;\
+      \})\
+      .finally(() => \{\
+        uploadBtn.disabled = false;\
+      \});\
+    \};\
+    reader.readAsDataURL(file);\
+  \}\
+</script>\
+\
+</body>\
+</html>}
